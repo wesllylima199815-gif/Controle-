@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Remoto TCL Smart</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --remote-bg: #222222;
+            --btn-color: #333333;
+            --btn-text: #ffffff;
+            --tcl-red: #e1001a;
+            --status-green: #00e676;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Painel de Status Moderno */
+        .status-box {
+            background-color: var(--remote-bg);
+            padding: 12px 25px;
+            border-radius: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #333;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #ff3d00;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ff3d00;
+        }
+
+        .status-dot.connected {
+            background-color: var(--status-green);
+            box-shadow: 0 0 8px var(--status-green);
+        }
+
+        .status-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn-sync {
+            background-color: transparent;
+            border: 1px solid #555;
+            color: #ccc;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        .btn-sync:hover {
+            background-color: #333;
+            color: #fff;
+        }
+
+        /* Controle Remoto */
+        .remote-container {
+            background-color: var(--remote-bg);
+            width: 280px;
+            padding: 30px 25px;
+            border-radius: 45px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            border: 1px solid #383838;
+        }
+
+        .brand {
+            text-align: center;
+            font-weight: 800;
+            font-size: 26px;
+            color: var(--tcl-red);
+            letter-spacing: 3px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        button {
+            background-color: var(--btn-color);
+            color: var(--btn-text);
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            transition: transform 0.1s, background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0px #111111;
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .btn-power {
+            background-color: var(--tcl-red);
+        }
+
+        /* D-Pad */
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            background: #181818;
+            padding: 12px;
+            border-radius: 50%;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.8);
+        }
+
+        .dpad button {
+            padding: 0;
+            border-radius: 5px;
+            box-shadow: none;
+        }
+
+        .dpad .btn-up    { grid-column: 2; grid-row: 1; border-radius: 15px 15px 5px 5px; }
+        .dpad .btn-left  { grid-column: 1; grid-row: 2; border-radius: 15px 5px 5px 15px; }
+        .dpad .btn-ok    { grid-column: 2; grid-row: 2; background-color: #2a2a2a; border-radius: 8px; }
+        .dpad .btn-right { grid-column: 3; grid-row: 2; border-radius: 5px 15px 15px 5px; }
+        .dpad .btn-down  { grid-column: 2; grid-row: 3; border-radius: 5px 5px 15px 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="status-box">
+        <div id="statusDot" class="status-dot"></div>
+        <span id="statusTxt" class="status-text">Procurando TV...</span>
+        <button id="syncBtn" class="btn-sync" onclick="buscarTvNaRede()">🔄 Buscar</button>
+    </div>
+
+    <div class="remote-container">
+        <div class="brand">TCL</div>
+        
+        <div class="row">
+            <button class="btn-power" onclick="sendCmd('Power')">⏻</button>
+            <button onclick="sendCmd('Back')">↩</button>
+            <button onclick="sendCmd('Home')">🏠</button>
+        </div>
+
+        <div class="dpad">
+            <button class="btn-up" onclick="sendCmd('Up')">▲</button>
+            <button class="btn-left" onclick="sendCmd('Left')">◀</button>
+            <button class="btn-ok" onclick="sendCmd('Select')">OK</button>
+            <button class="btn-right" onclick="sendCmd('Right')">▶</button>
+            <button class="btn-down" onclick="sendCmd('Down')">▼</button>
+        </div>
+
+        <div class="row">
+            <button onclick="sendCmd('VolumeUp')">Vol +</button>
+            <button onclick="sendCmd('Rev')">⏪</button>
+            <button onclick="sendCmd('Fwd')">⏩</button>
+        </div>
+        
+        <div class="row">
+            <button onclick="sendCmd('VolumeDown')">Vol -</button>
+            <button onclick="sendCmd('VolumeMute')">Mudo</button>
+            <button onclick="sendCmd('Play')">⏯</button>
+        </div>
+    </div>
+
+    <script>
+        let tvIpGlobal = localStorage.getItem('tcl_tv_ip') || '';
+
+        // Executa automaticamente ao abrir o aplicativo
+        window.onload = function() {
+            if (tvIpGlobal) {
+                atualizarInterfaceStatus(true, `Conectado (${tvIpGlobal})`);
+            } else {
+                buscarTvNaRede();
+            }
+        };
+
+        // Função Inteligente que vasculha a rede local (faixa de IPs mais comum)
+        async function buscarTvNaRede() {
+            atualizarInterfaceStatus(false, "Buscando TV na rede...");
+            
+            // Define o padrão da sua rede doméstica. A imensa maioria usa 192.168.1.X ou 192.168.0.X
+            // O script vai tentar descobrir os dois automaticamente de forma paralela.
+            const subredes = ["192.168.1", "192.168.0"]; 
+            const portaRoku = "8060";
+            let tvEncontrada = false;
+
+            console.log("Iniciando varredura rápida na rede Wi-Fi...");
+
+            // Varre os IPs finais mais prováveis para dispositivos de streaming (entre 2 e 254)
+            for (let sub of subredes) {
+                if (tvEncontrada) break;
+
+                // Cria grupos de requisições paralelas para não travar o app
+                const promessas = [];
+
+                for (let i = 2; i < 255; i++) {
+                    const ipTeste = `${sub}.${i}`;
+                    
+                    const tentativa = fetch(`http://${ipTeste}:${portaRoku}/query/device-info`, { 
+                        method: 'GET',
+                        mode: 'no-cors',
+                        signal: AbortSignal.timeout(1200) // Se o IP não responder em 1.2 segundos, pula pro próximo
+                    })
+                    .then(() => {
+                        // Se respondeu na porta 8060 com sucesso, salvamos este IP
+                        tvIpGlobal = ipTeste;
+                        localStorage.setItem('tcl_tv_ip', ipTeste);
+                        atualizarInterfaceStatus(true, `TCL Encontrada! (${ipTeste})`);
+                        tvEncontrada = true;
+                    })
+                    .catch(() => { /* ignora timeouts e erros de IPs vazios */ });
+
+                    promessas.push(tentativa);
+                }
+
+                // Aguarda a resposta do lote de IPs
+                await Promise.all(promessas);
+            }
+
+            if (!tvEncontrada && !tvIpGlobal) {
+                atualizarInterfaceStatus(false, "Não encontrada. Toque em Buscar.");
+            }
+        }
+
+        // Atualiza visualmente o LED de status no topo do controle
+        function atualizarInterfaceStatus(conectado, texto) {
+            const dot = document.getElementById('statusDot');
+            const txt = document.getElementById('statusTxt');
+            const btn = document.getElementById('syncBtn');
+
+            if (conectado) {
+                dot.classList.add('connected');
+                txt.innerText = texto;
+                btn.innerText = "🔄 Revesar";
+            } else {
+                dot.classList.remove('connected');
+                txt.innerText = texto;
+                btn.innerText = "⏳ Buscando...";
+            }
+        }
+
+        // Envia o comando via protocolo de rede
+        function sendCmd(command) {
+            if (!tvIpGlobal) {
+                alert('A TV ainda não foi localizada na sua rede Wi-Fi. Certifique-se de que ela está ligada e no mesmo Wi-Fi que este aparelho.');
+                return;
+            }
+
+            const url = `http://${tvIpGlobal}:8060/keypress/${command}`;
+
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors'
+            })
+            .then(() => console.log(`Comando ${command} enviado para ${tvIpGlobal}`))
+            .catch(err => {
+                console.error('Falha de comunicação:', err);
+                // Se falhar drasticamente, avisa o usuário que a TV mudou de IP
+                atualizarInterfaceStatus(false, "TV desconectada");
+            });
+        }
+    </script>
+</body>
+</html>
